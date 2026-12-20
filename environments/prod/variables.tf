@@ -32,6 +32,23 @@ variable "database_catalog" {
     license_model                  = optional(string, "license-included")
     sqlserver_engine               = optional(string, "sqlserver-se")
     deletion_protection            = optional(bool, true)
+    postgres_parameter_group_family = optional(string, "postgres16")
+    postgres_parameters = optional(map(object({
+      value        = string
+      apply_method = optional(string, "immediate")
+    })), {})
+    sqlserver_option_group_major_version = optional(string, "16.00")
+    sqlserver_options = optional(list(object({
+      option_name = string
+      port        = optional(number)
+      version     = optional(string)
+      settings    = optional(map(string), {})
+    })), [])
+    aurora_cluster_parameter_group_family = optional(string, "aurora-postgresql16")
+    aurora_cluster_parameters = optional(map(object({
+      value        = string
+      apply_method = optional(string, "immediate")
+    })), {})
   }))
   default = {}
 }
