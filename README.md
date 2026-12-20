@@ -66,6 +66,10 @@ Each environment accepts a `database_catalog` map keyed by stable application na
 
 The catalogue also wires per-application security groups, PostgreSQL parameter groups, SQL Server option groups, environment backup vaults, and CloudWatch alarms with SNS notification topics. See [database module design](docs/database-module-design.md).
 
+## Deploy one SQL Server instance per environment
+
+A concrete SQL Server deployment is provided for dev, test and prod, including environment-specific variable examples, SQL Server parameter/option groups, encryption, private networking, backups and outputs. Start with [SQL Server environment deployment](docs/sqlserver-environment-deployment.md), then copy the matching `sqlserver.tfvars.example` to `sqlserver.tfvars` and configure approved ingress. The examples do not open SQL Server to the internet.
+
 ## Quick start
 
 1. Install the Terraform version pinned in `.terraform-version` and configure AWS CLI SSO or another approved short-lived credential flow.
@@ -106,6 +110,7 @@ Pull requests run formatting, validation, linting, security/policy checks, and a
 - [Cost management](docs/cost-management.md)
 - [Interview guide](docs/interview-guide.md)
 - [Multi-application database platform](docs/multi-application-database-platform.md)
+- [SQL Server environment deployment](docs/sqlserver-environment-deployment.md)
 - [Production failure scenarios and recovery](docs/production-failure-scenarios.md)
 - [Complete engineer release lifecycle](docs/release-lifecycle.md)
 - [Real-world design trade-offs and operational struggles](docs/real-world-design-tradeoffs.md)
