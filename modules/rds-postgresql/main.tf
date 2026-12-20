@@ -53,6 +53,3 @@ resource "aws_iam_role_policy_attachment" "monitoring" {
   role       = aws_iam_role.enhanced_monitoring.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"
 }
-output "db_instance_arn" { value = aws_db_instance.this.arn }
-output "endpoint" { value = aws_db_instance.this.address }
-output "master_secret_arn" { value = try(aws_db_instance.this.master_user_secret[0].secret_arn, null) }
