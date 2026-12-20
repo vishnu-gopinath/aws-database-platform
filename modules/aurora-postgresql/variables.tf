@@ -18,14 +18,6 @@ variable "deletion_protection" {
   type    = bool
   default = true
 }
-variable "cluster_parameter_group_name" {
-  type    = string
-  default = null
-}
-variable "instance_parameter_group_name" {
-  type    = string
-  default = null
-}
 variable "tags" {
   type    = map(string)
   default = {}
