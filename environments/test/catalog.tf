@@ -34,6 +34,16 @@ module "postgres_parameter_group" {
   tags       = merge(local.tags, { Application = each.key })
 }
 
+
+module "sqlserver_parameter_group" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "sqlserver" }
+  source = "../../modules/sqlserver-parameter-group"
+  name = "${each.key}-${var.aws_region}-sqlserver"
+  family = each.value.sqlserver_parameter_group_family
+  parameters = each.value.sqlserver_parameters
+  tags = merge(local.tags, { Application = each.key })
+}
+
 module "sqlserver_option_group" {
   for_each             = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "sqlserver" }
   source               = "../../modules/sqlserver-option-group"
