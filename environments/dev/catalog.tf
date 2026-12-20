@@ -1,16 +1,28 @@
 locals {
   catalog_security_groups = {
     for app, cfg in var.database_catalog : app => {
-      port = cfg.engine == "sqlserver" ? 1433 : 5432
-      ingress = {
-        for idx, source_sg in cfg.application_security_group_ids : "application-${idx}" => {
-          description              = "Application ${app} access"
-          from_port                = cfg.engine == "sqlserver" ? 1433 : 5432
-          to_port                  = cfg.engine == "sqlserver" ? 1433 : 5432
-          protocol                 = "tcp"
-          source_security_group_id = source_sg
+      ingress = merge(
+        {
+          for idx, source_sg in cfg.application_security_group_ids : "application-sg-${idx}" => {
+            description              = "Application ${app} security group access"
+            from_port                = cfg.engine == "sqlserver" ? 1433 : 5432
+            to_port                  = cfg.engine == "sqlserver" ? 1433 : 5432
+            protocol                 = "tcp"
+            source_security_group_id = source_sg
+            cidr_blocks              = []
+          }
+        },
+        {
+          for idx, cidr in cfg.application_ingress_cidrs : "application-cidr-${idx}" => {
+            description              = "Approved application CIDR access for ${app}"
+            from_port                = cfg.engine == "sqlserver" ? 1433 : 5432
+            to_port                  = cfg.engine == "sqlserver" ? 1433 : 5432
+            protocol                 = "tcp"
+            source_security_group_id = null
+            cidr_blocks              = [cidr]
+          }
         }
-      }
+      )
     }
   }
 }
