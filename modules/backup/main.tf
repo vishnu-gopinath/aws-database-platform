@@ -37,7 +37,6 @@ resource "aws_backup_plan" "this" {
     target_vault_name = aws_backup_vault.this.name
     schedule          = var.schedule
     lifecycle {
-      cold_storage_after = var.move_to_cold_storage_after_days
       delete_after       = var.delete_after_days
     }
     recovery_point_tags = var.tags
