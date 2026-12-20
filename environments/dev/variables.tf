@@ -23,7 +23,8 @@ variable "database_catalog" {
     instance_class                  = string
     db_name                         = optional(string)
     username                        = string
-    application_security_group_ids  = list(string)
+    application_security_group_ids  = optional(list(string), [])
+    application_ingress_cidrs       = optional(list(string), [])
     backup_retention_period         = optional(number, 35)
     multi_az                        = optional(bool, true)
     instance_count                  = optional(number, 2)
