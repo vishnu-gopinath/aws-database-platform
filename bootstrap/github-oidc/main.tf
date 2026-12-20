@@ -21,6 +21,14 @@ variable "role_name" { type = string }
 variable "state_bucket_arn" { type = string }
 variable "state_key_prefix" { type = string }
 variable "state_kms_key_arn" { type = string }
+variable "role_mode" {
+  type    = string
+  default = "apply"
+  validation {
+    condition     = contains(["plan", "apply"], var.role_mode)
+    error_message = "role_mode must be plan or apply."
+  }
+}
 variable "tags" {
   type    = map(string)
   default = {}
@@ -68,8 +76,12 @@ data "aws_iam_policy_document" "state_access" {
     }
   }
   statement {
-    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    actions = var.role_mode == "apply" ? ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"] : ["s3:GetObject"]
     resources = ["${var.state_bucket_arn}/${var.state_key_prefix}/*"]
+  }
+  statement {
+    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${var.state_bucket_arn}/${var.state_key_prefix}/*.tflock"]
   }
   statement {
     actions = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
@@ -83,4 +95,17 @@ resource "aws_iam_role_policy" "state_access" {
 }
 output "role_arn" {
   value = aws_iam_role.github.arn
+}
+
+resource "aws_iam_policy" "terraform_execution" {
+  count       = var.role_mode == "apply" ? 1 : 0
+  name        = "${var.role_name}-execution"
+  description = "Terraform execution permissions; review and scope further for this account."
+  policy      = file("${path.module}/terraform-execution-policy.json")
+  tags        = var.tags
+}
+resource "aws_iam_role_policy_attachment" "terraform_execution" {
+  count      = var.role_mode == "apply" ? 1 : 0
+  role       = aws_iam_role.github.name
+  policy_arn = aws_iam_policy.terraform_execution[0].arn
 }
