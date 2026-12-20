@@ -11,10 +11,6 @@ variable "delete_after_days" {
   type    = number
   default = 120
 }
-variable "move_to_cold_storage_after_days" {
-  type    = number
-  default = 30
-}
 variable "enable_vault_lock" {
   type    = bool
   default = false
