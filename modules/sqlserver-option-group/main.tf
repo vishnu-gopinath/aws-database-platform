@@ -1,5 +1,8 @@
 variable "name" { type = string }
-variable "engine_name" { type = string, default = "sqlserver-se" }
+variable "engine_name" {
+  type    = string
+  default = "sqlserver-se"
+}
 variable "major_engine_version" { type = string }
 variable "options" {
   type = list(object({
@@ -10,8 +13,10 @@ variable "options" {
   }))
   default = []
 }
-variable "tags" { type = map(string), default = {} }
-
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
 resource "aws_db_option_group" "this" {
   name                     = var.name
   engine_name              = var.engine_name
@@ -34,4 +39,6 @@ resource "aws_db_option_group" "this" {
   }
   tags = var.tags
 }
-output "name" { value = aws_db_option_group.this.name }
+output "name" {
+  value = aws_db_option_group.this.name
+}
