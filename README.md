@@ -31,7 +31,7 @@ The platform is designed to manage multiple application databases using stable c
 
 ```text
 .
-├── bootstrap/                 # One-time state and GitHub OIDC bootstrap
+├── bootstrap/                 # S3 state, KMS and GitHub OIDC bootstrap
 ├── modules/
 │   ├── networking/
 │   ├── kms/
@@ -40,6 +40,13 @@ The platform is designed to manage multiple application databases using stable c
 │   ├── rds-sqlserver/
 │   ├── rds-postgresql/
 │   ├── aurora-postgresql/
+│   ├── postgres-parameter-group/
+│   ├── sqlserver-option-group/
+│   ├── security-groups/
+│   ├── secrets/
+│   ├── backup/
+│   ├── monitoring/
+│   ├── notifications/
 │   ├── monitoring/
 │   └── backup/
 ├── environments/
@@ -53,14 +60,21 @@ The platform is designed to manage multiple application databases using stable c
 └── scripts/
 ```
 
+## Multi-application catalogue
+
+Each environment accepts a `database_catalog` map keyed by stable application name. The example in `environments/prod/catalog.auto.tfvars.example` demonstrates independent Orders (Aurora PostgreSQL), Identity (RDS PostgreSQL), and Billing (RDS SQL Server) services. Replace the sample application security group IDs and validate engine versions, SQL Server licensing, parameter families, and instance classes for the target Region. The catalogue currently provisions one independent RDS instance or Aurora cluster per entry; it does not yet create multiple logical databases inside one shared instance/cluster.
+
+The catalogue also wires per-application security groups, PostgreSQL parameter groups, SQL Server option groups, environment backup vaults, and CloudWatch alarms with SNS notification topics. See [database module design](docs/database-module-design.md).
+
 ## Quick start
 
 1. Install the Terraform version pinned in `.terraform-version` and configure AWS CLI SSO or another approved short-lived credential flow.
-2. Bootstrap a dedicated, versioned, encrypted S3 state bucket and GitHub Actions OIDC role. See [state and bootstrap](docs/terraform-state.md).
-3. Configure environment-specific account IDs, Region, CIDRs, approved engine versions, and instance classes. Do not commit secrets.
-4. Run `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, TFLint, and Checkov.
+2. Bootstrap a dedicated, versioned, SSE-KMS encrypted S3 state bucket. See [state and bootstrap](docs/terraform-state.md).
+3. Create GitHub OIDC plan/apply roles using [AWS authentication and secrets guidance](docs/aws-auth-and-secrets.md). No long-lived AWS access keys are used.
+4. Configure environment-specific account IDs, Region, CIDRs, approved engine versions, and instance classes. Do not commit secrets.
+5. Run `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, TFLint, and Checkov.
 5. Review the plan and cost impact. Database resource creation is controlled by explicit environment catalogue configuration.
-6. Apply only through the approved workflow and protected environment.
+7. Apply only through the approved workflow and protected environment.
 
 ## Authentication and secrets
 
