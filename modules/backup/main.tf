@@ -40,6 +40,15 @@ resource "aws_backup_plan" "this" {
       delete_after = var.delete_after_days
     }
     recovery_point_tags = var.tags
+    dynamic "copy_action" {
+      for_each = var.destination_vault_arn == null ? [] : [var.destination_vault_arn]
+      content {
+        destination_vault_arn = copy_action.value
+        lifecycle {
+          delete_after = var.copy_retention_days
+        }
+      }
+    }
   }
   tags = var.tags
 }
