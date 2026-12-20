@@ -2,11 +2,12 @@
 
 Terraform reference platform for secure, resilient AWS database services: Amazon RDS for SQL Server, Amazon RDS for PostgreSQL, and Amazon Aurora PostgreSQL.
 
-> **Status:** Foundation/reference implementation. Review the environment defaults, account boundaries, quotas, engine versions, licensing, and regional service availability before production use. Database creation is opt-in; a default plan must not provision billable database instances.
+> **Status:** Foundation/reference implementation. Review the environment defaults, account boundaries, quotas, engine versions, licensing, and regional service availability before production use. This is an architecture and portfolio reference; expensive production-sized examples are acceptable. Database creation remains explicitly controlled by environment configuration so a casual plan cannot create resources.
 
 ## Goals
 
 - Reusable Terraform modules with explicit contracts and environment roots for dev, test, and prod.
+- A multi-application database catalogue: independent databases for orders, billing, identity, and other applications, not merely replicas.
 - Private database networking, least-privilege security groups and IAM, customer-managed KMS keys, and Secrets Manager integration.
 - Engine-specific parameter/option groups, monitoring, backups, alarms, and operational runbooks.
 - GitHub Actions CI using OIDC (no long-lived AWS access keys), policy/security checks, reviewed plans, and gated applies.
@@ -21,6 +22,10 @@ Terraform reference platform for secure, resilient AWS database services: Amazon
 | Aurora PostgreSQL | Distributed PostgreSQL-compatible workloads | Multi-AZ storage, writer/reader instances, cluster and instance parameter groups, cross-Region DR options |
 
 Exact engine versions, instance classes, feature availability, and pricing vary by Region and should be selected per environment.
+
+## Multi-application support
+
+The platform is designed to manage multiple application databases using stable catalogue keys and per-application service profiles. Apps can use independent RDS instances or Aurora clusters, or deliberately share an instance/cluster when the isolation and recovery trade-offs are accepted. A reader replica is a topology feature, not a separate application database. See [multi-application database platform](docs/multi-application-database-platform.md).
 
 ## Repository layout
 
@@ -54,7 +59,7 @@ Exact engine versions, instance classes, feature availability, and pricing vary 
 2. Bootstrap a dedicated, versioned, encrypted S3 state bucket and GitHub Actions OIDC role. See [state and bootstrap](docs/terraform-state.md).
 3. Configure environment-specific account IDs, Region, CIDRs, approved engine versions, and instance classes. Do not commit secrets.
 4. Run `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, TFLint, and Checkov.
-5. Review the plan and cost impact. Database resources are intentionally disabled until explicitly enabled in an environment's tfvars.
+5. Review the plan and cost impact. Database resource creation is controlled by explicit environment catalogue configuration.
 6. Apply only through the approved workflow and protected environment.
 
 ## CI/CD model
@@ -80,6 +85,10 @@ Pull requests run formatting, validation, linting, security/policy checks, and a
 - [Operations and runbooks](docs/operations.md)
 - [Cost management](docs/cost-management.md)
 - [Interview guide](docs/interview-guide.md)
+- [Multi-application database platform](docs/multi-application-database-platform.md)
+- [Production failure scenarios and recovery](docs/production-failure-scenarios.md)
+- [Complete engineer release lifecycle](docs/release-lifecycle.md)
+- [Real-world design trade-offs and operational struggles](docs/real-world-design-tradeoffs.md)
 
 ## Important production caveat
 
