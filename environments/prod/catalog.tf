@@ -130,7 +130,7 @@ module "backup" {
     Environment = "prod"
   }
   delete_after_days = 120
-  enable_vault_lock = ${env==="prod" ? "true" : "false"}
+  enable_vault_lock = true
   tags = local.tags
 }
 
