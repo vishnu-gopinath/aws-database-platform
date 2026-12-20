@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyTerraformRefresh",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:Describe*", "rds:Describe*", "rds:ListTagsForResource",
+        "kms:Describe*", "kms:List*", "secretsmanager:DescribeSecret",
+        "secretsmanager:ListSecrets", "iam:GetRole", "iam:GetRolePolicy",
+        "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
+        "cloudwatch:Describe*", "logs:Describe*", "sns:Get*", "sns:List*",
+        "backup:Describe*", "backup:List*", "tag:GetResources"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
