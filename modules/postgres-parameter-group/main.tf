@@ -7,8 +7,10 @@ variable "parameters" {
   }))
   default = {}
 }
-variable "tags" { type = map(string), default = {} }
-
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
 resource "aws_db_parameter_group" "this" {
   name   = var.name
   family = var.family
@@ -22,4 +24,6 @@ resource "aws_db_parameter_group" "this" {
   }
   tags = var.tags
 }
-output "name" { value = aws_db_parameter_group.this.name }
+output "name" {
+  value = aws_db_parameter_group.this.name
+}
