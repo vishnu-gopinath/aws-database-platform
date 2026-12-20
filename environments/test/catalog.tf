@@ -24,6 +24,26 @@ module "database_security_group" {
   tags = merge(local.tags, { Application = each.key })
 }
 
+
+module "postgres_parameter_group" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "postgresql" }
+  source = "../../modules/postgres-parameter-group"
+  name = "${each.key}-${var.aws_region}-postgres"
+  family = each.value.postgres_parameter_group_family
+  parameters = each.value.postgres_parameters
+  tags = merge(local.tags, { Application = each.key })
+}
+
+module "sqlserver_option_group" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "sqlserver" }
+  source = "../../modules/sqlserver-option-group"
+  name = "${each.key}-${var.aws_region}-sqlserver"
+  engine_name = each.value.sqlserver_engine
+  major_engine_version = each.value.sqlserver_option_group_major_version
+  options = each.value.sqlserver_options
+  tags = merge(local.tags, { Application = each.key })
+}
+
 module "application_postgresql" {
   for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "postgresql" }
   source = "../../modules/rds-postgresql"
@@ -40,6 +60,7 @@ module "application_postgresql" {
   backup_retention_period = each.value.backup_retention_period
   multi_az = each.value.multi_az
   deletion_protection = each.value.deletion_protection
+  parameter_group_name = module.postgres_parameter_group[each.key].name
   tags = merge(local.tags, { Application = each.key })
 }
 
@@ -60,6 +81,7 @@ module "application_sqlserver" {
   backup_retention_period = each.value.backup_retention_period
   multi_az = each.value.multi_az
   deletion_protection = each.value.deletion_protection
+  option_group_name = module.sqlserver_option_group[each.key].name
   tags = merge(local.tags, { Application = each.key })
 }
 
@@ -77,6 +99,8 @@ module "application_aurora_postgresql" {
   kms_key_arn = module.database_kms.key_arn
   backup_retention_period = each.value.backup_retention_period
   deletion_protection = each.value.deletion_protection
+  cluster_parameter_group_family = each.value.aurora_cluster_parameter_group_family
+  cluster_parameters = each.value.aurora_cluster_parameters
   tags = merge(local.tags, { Application = each.key })
 }
 
