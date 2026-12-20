@@ -1,3 +1,6 @@
+resource "random_id" "final_snapshot" {
+  byte_length = 4
+}
 variable "cluster_parameter_group_family" {
   type    = string
   default = "aurora-postgresql16"
@@ -43,6 +46,7 @@ resource "aws_rds_cluster" "this" {
   enabled_cloudwatch_logs_exports = ["postgresql"]
   apply_immediately             = false
   skip_final_snapshot           = false
+  final_snapshot_identifier     = "${var.cluster_identifier}-final-${random_id.final_snapshot.hex}"
   tags                          = var.tags
 }
 resource "aws_rds_cluster_instance" "this" {
