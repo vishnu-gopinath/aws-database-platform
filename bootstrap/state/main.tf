@@ -10,6 +10,16 @@ terraform {
 provider "aws" {
   region = var.aws_region
 }
+resource "aws_kms_key" "state" {
+  description             = "Terraform remote state encryption"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  tags                    = var.tags
+}
+resource "aws_kms_alias" "state" {
+  name          = "alias/${var.bucket_name}-terraform-state"
+  target_key_id = aws_kms_key.state.key_id
+}
 resource "aws_s3_bucket" "state" {
   bucket = var.bucket_name
   tags   = var.tags
@@ -28,7 +38,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
-      kms_master_key_id = var.kms_key_arn
+      kms_master_key_id = aws_kms_key.state.arn
     }
     bucket_key_enabled = true
   }
@@ -72,4 +82,7 @@ resource "aws_s3_bucket_policy" "state" {
 }
 output "bucket_name" {
   value = aws_s3_bucket.state.id
+}
+output "kms_key_arn" {
+  value = aws_kms_key.state.arn
 }
