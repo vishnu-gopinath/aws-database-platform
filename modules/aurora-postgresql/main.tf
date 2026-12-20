@@ -62,18 +62,3 @@ resource "aws_rds_cluster_instance" "this" {
   performance_insights_enabled = true
   tags                       = var.tags
 }
-output "cluster_arn" {
-  value = aws_rds_cluster.this.arn
-}
-output "writer_endpoint" {
-  value = aws_rds_cluster.this.endpoint
-}
-output "reader_endpoint" {
-  value = aws_rds_cluster.this.reader_endpoint
-}
-output "master_secret_arn" {
-  value = try(aws_rds_cluster.this.master_user_secret[0].secret_arn, null)
-}
-output "cluster_parameter_group_name" {
-  value = aws_rds_cluster_parameter_group.this.name
-}
