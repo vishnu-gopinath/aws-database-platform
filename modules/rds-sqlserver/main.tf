@@ -1,3 +1,6 @@
+resource "random_id" "final_snapshot" {
+  byte_length = 4
+}
 resource "aws_db_instance" "this" {
   identifier                    = var.identifier
   engine                        = var.engine
@@ -23,6 +26,7 @@ resource "aws_db_instance" "this" {
   publicly_accessible           = false
   deletion_protection           = var.deletion_protection
   skip_final_snapshot           = false
+  final_snapshot_identifier     = "${var.identifier}-final-${random_id.final_snapshot.hex}"
   copy_tags_to_snapshot         = true
   auto_minor_version_upgrade    = false
   apply_immediately             = false
