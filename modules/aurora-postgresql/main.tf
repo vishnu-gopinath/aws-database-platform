@@ -5,6 +5,17 @@ variable "cluster_parameter_group_family" {
   type    = string
   default = "aurora-postgresql16"
 }
+variable "instance_parameter_group_family" {
+  type    = string
+  default = "aurora-postgresql16"
+}
+variable "instance_parameters" {
+  type = map(object({
+    value        = string
+    apply_method = optional(string, "immediate")
+  }))
+  default = {}
+}
 variable "cluster_parameters" {
   type = map(object({
     value        = string
@@ -17,6 +28,19 @@ resource "aws_rds_cluster_parameter_group" "this" {
   family = var.cluster_parameter_group_family
   dynamic "parameter" {
     for_each = var.cluster_parameters
+    content {
+      name         = parameter.key
+      value        = parameter.value.value
+      apply_method = parameter.value.apply_method
+    }
+  }
+  tags = var.tags
+}
+resource "aws_db_parameter_group" "instance" {
+  name   = "${var.cluster_identifier}-instance"
+  family = var.instance_parameter_group_family
+  dynamic "parameter" {
+    for_each = var.instance_parameters
     content {
       name         = parameter.key
       value        = parameter.value.value
