@@ -1,6 +1,6 @@
 resource "aws_db_instance" "this" {
   identifier                    = var.identifier
-  engine                        = "sqlserver-se"
+  engine                        = var.engine
   engine_version                = var.engine_version
   instance_class                = var.instance_class
   license_model                 = var.license_model
@@ -28,6 +28,12 @@ resource "aws_db_instance" "this" {
   apply_immediately             = false
   tags                          = var.tags
 }
-output "db_instance_arn" { value = aws_db_instance.this.arn }
-output "endpoint" { value = aws_db_instance.this.address }
-output "master_secret_arn" { value = try(aws_db_instance.this.master_user_secret[0].secret_arn, null) }
+output "db_instance_arn" {
+  value = aws_db_instance.this.arn
+}
+output "endpoint" {
+  value = aws_db_instance.this.address
+}
+output "master_secret_arn" {
+  value = try(aws_db_instance.this.master_user_secret[0].secret_arn, null)
+}
