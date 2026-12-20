@@ -1,0 +1,42 @@
+resource "aws_rds_cluster" "this" {
+  cluster_identifier                    = var.cluster_identifier
+  engine                                = "aurora-postgresql"
+  engine_version                        = var.engine_version
+  database_name                         = var.database_name
+  master_username                       = var.master_username
+  manage_master_user_password           = true
+  master_user_secret_kms_key_id         = var.kms_key_arn
+  storage_encrypted                     = true
+  kms_key_id                            = var.kms_key_arn
+  db_subnet_group_name                  = var.subnet_group_name
+  vpc_security_group_ids                = var.security_group_ids
+  backup_retention_period               = var.backup_retention_period
+  preferred_backup_window               = "02:00-03:00"
+  preferred_maintenance_window          = "sun:03:30-sun:04:30"
+  deletion_protection                   = var.deletion_protection
+  copy_tags_to_snapshot                 = true
+  db_cluster_parameter_group_name       = var.cluster_parameter_group_name
+  enabled_cloudwatch_logs_exports       = ["postgresql"]
+  apply_immediately                     = false
+  skip_final_snapshot                   = false
+  tags                                  = var.tags
+}
+resource "aws_rds_cluster_instance" "this" {
+  count                        = var.instance_count
+  identifier                   = "${var.cluster_identifier}-${count.index + 1}"
+  cluster_identifier           = aws_rds_cluster.this.id
+  engine                       = aws_rds_cluster.this.engine
+  engine_version               = aws_rds_cluster.this.engine_version
+  instance_class               = var.instance_class
+  db_parameter_group_name      = var.instance_parameter_group_name
+  publicly_accessible          = false
+  auto_minor_version_upgrade   = false
+  apply_immediately            = false
+  monitoring_interval          = 60
+  performance_insights_enabled = true
+  tags                         = var.tags
+}
+output "cluster_arn" { value = aws_rds_cluster.this.arn }
+output "writer_endpoint" { value = aws_rds_cluster.this.endpoint }
+output "reader_endpoint" { value = aws_rds_cluster.this.reader_endpoint }
+output "master_secret_arn" { value = try(aws_rds_cluster.this.master_user_secret[0].secret_arn, null) }
