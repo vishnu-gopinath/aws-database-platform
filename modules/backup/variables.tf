@@ -27,3 +27,13 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "destination_vault_arn" {
+  description = "Optional destination backup vault ARN for cross-Region or cross-account copy."
+  type        = string
+  default     = null
+}
+variable "copy_retention_days" {
+  type    = number
+  default = 365
+}
