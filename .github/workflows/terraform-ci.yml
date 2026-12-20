@@ -12,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        environment: [dev, test, prod]
+        root: [environments/dev, environments/test, environments/prod, bootstrap/state, bootstrap/github-oidc]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.10.5
       - run: terraform fmt -check -recursive
-      - working-directory: environments/${{ matrix.environment }}
+      - working-directory: ${{ matrix.root }}
         run: terraform init -backend=false -input=false
       - working-directory: environments/${{ matrix.environment }}
         run: terraform validate
