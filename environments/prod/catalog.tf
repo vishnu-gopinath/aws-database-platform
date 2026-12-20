@@ -1,0 +1,91 @@
+locals {
+  catalog_security_groups = {
+    for app, cfg in var.database_catalog : app => {
+      port = cfg.engine == "sqlserver" ? 1433 : 5432
+      ingress = {
+        for idx, source_sg in cfg.application_security_group_ids : "application-${idx}" => {
+          description              = "Application ${app} access"
+          from_port                = cfg.engine == "sqlserver" ? 1433 : 5432
+          to_port                  = cfg.engine == "sqlserver" ? 1433 : 5432
+          protocol                 = "tcp"
+          source_security_group_id = source_sg
+        }
+      }
+    }
+  }
+}
+
+module "database_security_group" {
+  for_each = var.database_catalog
+  source   = "../../modules/security-groups"
+  name     = "${each.key}-${var.aws_region}-db"
+  vpc_id   = module.networking.vpc_id
+  ingress_rules = local.catalog_security_groups[each.key].ingress
+  tags = merge(local.tags, { Application = each.key })
+}
+
+module "application_postgresql" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "postgresql" }
+  source = "../../modules/rds-postgresql"
+  identifier = "${each.key}-${var.aws_region}"
+  engine_version = each.value.engine_version
+  instance_class = each.value.instance_class
+  allocated_storage = each.value.allocated_storage
+  max_allocated_storage = each.value.max_allocated_storage
+  db_name = each.value.db_name
+  username = each.value.username
+  subnet_group_name = module.networking.db_subnet_group_name
+  security_group_ids = [module.database_security_group[each.key].security_group_id]
+  kms_key_arn = module.database_kms.key_arn
+  backup_retention_period = each.value.backup_retention_period
+  multi_az = each.value.multi_az
+  deletion_protection = each.value.deletion_protection
+  tags = merge(local.tags, { Application = each.key })
+}
+
+module "application_sqlserver" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "sqlserver" }
+  source = "../../modules/rds-sqlserver"
+  identifier = "${each.key}-${var.aws_region}"
+  engine = each.value.sqlserver_engine
+  engine_version = each.value.engine_version
+  instance_class = each.value.instance_class
+  license_model = each.value.license_model
+  allocated_storage = each.value.allocated_storage
+  max_allocated_storage = each.value.max_allocated_storage
+  username = each.value.username
+  subnet_group_name = module.networking.db_subnet_group_name
+  security_group_ids = [module.database_security_group[each.key].security_group_id]
+  kms_key_arn = module.database_kms.key_arn
+  backup_retention_period = each.value.backup_retention_period
+  multi_az = each.value.multi_az
+  deletion_protection = each.value.deletion_protection
+  tags = merge(local.tags, { Application = each.key })
+}
+
+module "application_aurora_postgresql" {
+  for_each = { for app, cfg in var.database_catalog : app => cfg if cfg.engine == "aurora-postgresql" }
+  source = "../../modules/aurora-postgresql"
+  cluster_identifier = "${each.key}-${var.aws_region}"
+  engine_version = each.value.engine_version
+  database_name = each.value.db_name
+  master_username = each.value.username
+  instance_class = each.value.instance_class
+  instance_count = each.value.instance_count
+  subnet_group_name = module.networking.db_subnet_group_name
+  security_group_ids = [module.database_security_group[each.key].security_group_id]
+  kms_key_arn = module.database_kms.key_arn
+  backup_retention_period = each.value.backup_retention_period
+  deletion_protection = each.value.deletion_protection
+  tags = merge(local.tags, { Application = each.key })
+}
+
+output "application_postgresql_endpoints" {
+  value = { for app, db in module.application_postgresql : app => db.endpoint }
+}
+output "application_sqlserver_endpoints" {
+  value = { for app, db in module.application_sqlserver : app => db.endpoint }
+}
+output "application_aurora_endpoints" {
+  value = { for app, db in module.application_aurora_postgresql : app => db.writer_endpoint }
+}
