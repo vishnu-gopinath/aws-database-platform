@@ -1,0 +1,45 @@
+# Illustrative multi-application catalogue input.
+# Copy into an environment-specific .tfvars file after the engine modules
+# and account-specific values have been configured. Do not put credentials here.
+
+database_catalog = {
+  orders = {
+    engine                = "aurora-postgresql"
+    isolation             = "dedicated-cluster"
+    owner                 = "commerce-platform"
+    data_classification   = "confidential"
+    backup_retention_days = 35
+    deletion_protection   = true
+    multi_az              = true
+  }
+
+  billing = {
+    engine                = "rds-sqlserver"
+    isolation             = "dedicated-instance"
+    owner                 = "finance-platform"
+    data_classification   = "restricted"
+    backup_retention_days = 35
+    deletion_protection   = true
+    multi_az              = true
+  }
+
+  identity = {
+    engine                = "rds-postgresql"
+    isolation             = "dedicated-instance"
+    owner                 = "identity-platform"
+    data_classification   = "restricted"
+    backup_retention_days = 35
+    deletion_protection   = true
+    multi_az              = true
+  }
+
+  notifications = {
+    engine                = "rds-postgresql"
+    isolation             = "shared-instance-logical-db"
+    owner                 = "messaging-platform"
+    data_classification   = "internal"
+    backup_retention_days = 14
+    deletion_protection   = true
+    multi_az              = true
+  }
+}
