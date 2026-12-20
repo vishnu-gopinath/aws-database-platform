@@ -9,3 +9,7 @@ crash.log
 *.pem
 *.key
 .DS_Store
+
+# Environment configuration may contain account/network identifiers.
+*.tfvars
+!*.tfvars.example
