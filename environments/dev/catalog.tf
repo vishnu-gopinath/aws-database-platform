@@ -113,3 +113,45 @@ output "application_sqlserver_endpoints" {
 output "application_aurora_endpoints" {
   value = { for app, db in module.application_aurora_postgresql : app => db.writer_endpoint }
 }
+
+
+module "notifications" {
+  source = "../../modules/notifications"
+  name   = "smp-dev-db-alerts"
+  tags   = local.tags
+}
+
+module "backup" {
+  source = "../../modules/backup"
+  name = "smp-dev-dev-backup"
+  kms_key_arn = module.database_kms.key_arn
+  selection_tags = {
+    Project = "aws-database-platform"
+    Environment = "dev"
+  }
+  delete_after_days = 120
+  enable_vault_lock = ${env==="prod" ? "true" : "false"}
+  tags = local.tags
+}
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+  name = "smp-dev-database"
+  db_instance_identifiers = toset(concat(
+    [for app, db in module.application_postgresql : db.identifier],
+    [for app, db in module.application_sqlserver : db.identifier],
+    flatten([for app, db in module.application_aurora_postgresql : db.instance_identifiers])
+  ))
+  aurora_cluster_identifiers = toset([])
+  sns_topic_arn = module.notifications.topic_arn
+  tags = local.tags
+}
+
+output "application_master_secret_arns" {
+  value = merge(
+    { for app, db in module.application_postgresql : app => db.master_secret_arn },
+    { for app, db in module.application_sqlserver : app => db.master_secret_arn },
+    { for app, db in module.application_aurora_postgresql : app => db.master_secret_arn }
+  )
+  description = "RDS-managed master secret ARNs; no secret values are exposed."
+}
