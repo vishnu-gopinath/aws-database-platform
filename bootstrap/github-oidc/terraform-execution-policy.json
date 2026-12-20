@@ -94,9 +94,14 @@
         "iam:PutRolePolicy",
         "iam:DeleteRolePolicy",
         "iam:AttachRolePolicy",
-        "iam:DetachRolePolicy",
-        "iam:PassRole"
+        "iam:DetachRolePolicy"
       ],
+      "Resource": "arn:aws:iam::*:role/*-rds-monitoring"
+    },
+    {
+      "Sid": "PassOnlyRdsMonitoringRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::*:role/*-rds-monitoring",
       "Condition": {
         "StringEquals": {
