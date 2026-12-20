@@ -1,0 +1,32 @@
+name: Terraform CI
+on:
+  pull_request:
+    paths: ['**.tf', '**.tfvars', '.github/workflows/**']
+  push:
+    branches: [main]
+    paths: ['**.tf', '**.tfvars', '.github/workflows/**']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [dev, test, prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+      - run: terraform fmt -check -recursive
+      - working-directory: environments/${{ matrix.environment }}
+        run: terraform init -backend=false -input=false
+      - working-directory: environments/${{ matrix.environment }}
+        run: terraform validate
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+          quiet: true
