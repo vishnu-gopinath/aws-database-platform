@@ -6,9 +6,9 @@ provider "aws" {
 }
 locals {
   tags = {
-    Project           = "aws-database-platform"
-    Environment       = "prod"
-    ManagedBy         = "Terraform"
+    Project            = "aws-database-platform"
+    Environment        = "prod"
+    ManagedBy          = "Terraform"
     DataClassification = "confidential"
   }
 }
