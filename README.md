@@ -1,0 +1,86 @@
+# AWS Database Platform
+
+Terraform reference platform for secure, resilient AWS database services: Amazon RDS for SQL Server, Amazon RDS for PostgreSQL, and Amazon Aurora PostgreSQL.
+
+> **Status:** Foundation/reference implementation. Review the environment defaults, account boundaries, quotas, engine versions, licensing, and regional service availability before production use. Database creation is opt-in; a default plan must not provision billable database instances.
+
+## Goals
+
+- Reusable Terraform modules with explicit contracts and environment roots for dev, test, and prod.
+- Private database networking, least-privilege security groups and IAM, customer-managed KMS keys, and Secrets Manager integration.
+- Engine-specific parameter/option groups, monitoring, backups, alarms, and operational runbooks.
+- GitHub Actions CI using OIDC (no long-lived AWS access keys), policy/security checks, reviewed plans, and gated applies.
+- Documented HA/DR, upgrade, recovery, and cost-management practices.
+
+## Supported database patterns
+
+| Service | Intended use | Key controls |
+|---|---|---|
+| RDS SQL Server | Managed SQL Server workloads | Multi-AZ where supported, option/parameter groups, license model review, encrypted storage, automated backups |
+| RDS PostgreSQL | Managed PostgreSQL workloads | Multi-AZ, parameter groups, Performance Insights/Database Insights, backups and PITR |
+| Aurora PostgreSQL | Distributed PostgreSQL-compatible workloads | Multi-AZ storage, writer/reader instances, cluster and instance parameter groups, cross-Region DR options |
+
+Exact engine versions, instance classes, feature availability, and pricing vary by Region and should be selected per environment.
+
+## Repository layout
+
+```text
+.
+├── bootstrap/                 # One-time state and GitHub OIDC bootstrap
+├── modules/
+│   ├── networking/
+│   ├── kms/
+│   ├── security-groups/
+│   ├── secrets/
+│   ├── rds-sqlserver/
+│   ├── rds-postgresql/
+│   ├── aurora-postgresql/
+│   ├── monitoring/
+│   └── backup/
+├── environments/
+│   ├── dev/
+│   ├── test/
+│   └── prod/
+├── .github/workflows/
+├── policies/
+├── docs/
+├── examples/
+└── scripts/
+```
+
+## Quick start
+
+1. Install the Terraform version pinned in `.terraform-version` and configure AWS CLI SSO or another approved short-lived credential flow.
+2. Bootstrap a dedicated, versioned, encrypted S3 state bucket and GitHub Actions OIDC role. See [state and bootstrap](docs/terraform-state.md).
+3. Configure environment-specific account IDs, Region, CIDRs, approved engine versions, and instance classes. Do not commit secrets.
+4. Run `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate`, TFLint, and Checkov.
+5. Review the plan and cost impact. Database resources are intentionally disabled until explicitly enabled in an environment's tfvars.
+6. Apply only through the approved workflow and protected environment.
+
+## CI/CD model
+
+Pull requests run formatting, validation, linting, security/policy checks, and a Terraform plan where credentials and state access are available. The plan is reviewed before apply. Dev can be configured for automatic apply after merge; test and prod should use protected GitHub Environments with required reviewers. Production applies use a saved, reviewed plan and a dedicated least-privilege role.
+
+## Security baseline
+
+- Private subnets across at least two Availability Zones; no public database endpoints by default.
+- TLS in transit, encryption at rest with customer-managed KMS keys, and secrets stored in Secrets Manager.
+- GitHub Actions authenticates to AWS using OIDC and scoped trust conditions.
+- State bucket has versioning, SSE-KMS, public-access blocks, and TLS-only access. State contains sensitive metadata and must be treated as confidential.
+- Deletion protection, backup retention, log exports, monitoring, and tagging are environment-specific and stricter in prod.
+- No credentials, state files, plan files, or generated provider data are committed.
+
+## Operational documentation
+
+- [Architecture](docs/architecture.md)
+- [Security](docs/security.md)
+- [Terraform state and bootstrap](docs/terraform-state.md)
+- [CI/CD](docs/cicd.md)
+- [Backup and disaster recovery](docs/disaster-recovery.md)
+- [Operations and runbooks](docs/operations.md)
+- [Cost management](docs/cost-management.md)
+- [Interview guide](docs/interview-guide.md)
+
+## Important production caveat
+
+This repository is an engineering baseline, not a certification that any deployment is production-ready. Before adoption, validate the modules in a sandbox AWS account, run integration tests against the exact engine versions, complete threat modelling and recovery exercises, and obtain security, DBA, networking, and application-owner approval. Do not run a production apply from an unreviewed branch.
