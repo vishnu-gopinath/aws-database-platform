@@ -91,6 +91,7 @@ module "application_sqlserver" {
   backup_retention_period = each.value.backup_retention_period
   multi_az                = each.value.multi_az
   deletion_protection     = each.value.deletion_protection
+  parameter_group_name    = module.sqlserver_parameter_group[each.key].name
   option_group_name       = module.sqlserver_option_group[each.key].name
   tags                    = merge(local.tags, { Application = each.key })
 }
