@@ -49,7 +49,7 @@ variable "database_catalog" {
       version     = optional(string)
       settings    = optional(map(string), {})
     })), [])
-    aurora_cluster_parameter_group_family = optional(string, "aurora-postgresql16")
+    aurora_cluster_parameter_group_family  = optional(string, "aurora-postgresql16")
     aurora_instance_parameter_group_family = optional(string, "aurora-postgresql16")
     aurora_instance_parameters = optional(map(object({
       value        = string
