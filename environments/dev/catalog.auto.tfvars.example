@@ -1,0 +1,3 @@
+# Copy to an environment-specific .tfvars file and replace all placeholders.
+# SQL Server engine version/edition and license must be validated for your Region.
+database_catalog = {}
