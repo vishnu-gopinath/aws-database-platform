@@ -123,7 +123,7 @@ module "notifications" {
 
 module "backup" {
   source = "../../modules/backup"
-  name = "smp-dev-dev-backup"
+  name = "smp-dev-backup"
   kms_key_arn = module.database_kms.key_arn
   selection_tags = {
     Project = "aws-database-platform"
