@@ -1,31 +1,58 @@
 name: Terraform CI
+
 on:
   pull_request:
-    paths: ['**.tf', '**.tfvars', '.github/workflows/**']
+    paths:
+      - "**/*.tf"
+      - "**/*.tfvars"
+      - "modules/**"
+      - "environments/**"
+      - "bootstrap/**"
+      - ".github/workflows/**"
   push:
     branches: [main]
-    paths: ['**.tf', '**.tfvars', '.github/workflows/**']
+    paths:
+      - "**/*.tf"
+      - "**/*.tfvars"
+      - "modules/**"
+      - "environments/**"
+      - "bootstrap/**"
+      - ".github/workflows/**"
+
 permissions:
   contents: read
+
 jobs:
   validate:
+    name: Validate ${{ matrix.root }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        root: [environments/dev, environments/test, environments/prod, bootstrap/state, bootstrap/github-oidc]
+        root:
+          - environments/dev
+          - environments/test
+          - environments/prod
+          - bootstrap/state
+          - bootstrap/github-oidc
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.10.5
-      - run: terraform fmt -check -recursive
-      - working-directory: ${{ matrix.root }}
+      - name: Terraform format
+        run: terraform fmt -check -recursive
+      - name: Initialize without backend
+        working-directory: ${{ matrix.root }}
         run: terraform init -backend=false -input=false
-      - working-directory: environments/${{ matrix.environment }}
+      - name: Validate
+        working-directory: ${{ matrix.root }}
         run: terraform validate
       - uses: terraform-linters/setup-tflint@v4
-      - run: tflint --recursive
-      - uses: bridgecrewio/checkov-action@v12
+      - name: TFLint
+        run: tflint --recursive
+      - name: Checkov
+        uses: bridgecrewio/checkov-action@v12
         with:
           directory: .
           framework: terraform
