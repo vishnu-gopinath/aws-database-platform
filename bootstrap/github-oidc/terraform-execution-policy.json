@@ -67,7 +67,22 @@
         "backup:Describe*",
         "tag:GetResources",
         "tag:TagResources",
-        "tag:UntagResources"
+        "tag:UntagResources",
+        "kms:CreateKey",
+        "kms:PutKeyPolicy",
+        "kms:EnableKeyRotation",
+        "kms:DisableKeyRotation",
+        "kms:CreateAlias",
+        "kms:DeleteAlias",
+        "kms:UpdateAlias",
+        "kms:TagResource",
+        "kms:UntagResource",
+        "kms:ScheduleKeyDeletion",
+        "kms:CancelKeyDeletion",
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "iam:CreateServiceLinkedRole"
       ],
       "Resource": "*"
     },
