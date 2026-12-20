@@ -6,7 +6,7 @@ resource "aws_security_group" "this" {
   tags        = merge(var.tags, { Name = var.name })
 }
 resource "aws_vpc_security_group_ingress_rule" "this" {
-  for_each = var.ingress_rules
+  for_each                     = var.ingress_rules
   security_group_id            = aws_security_group.this.id
   description                  = each.value.description
   from_port                    = each.value.from_port
@@ -16,7 +16,7 @@ resource "aws_vpc_security_group_ingress_rule" "this" {
   cidr_ipv4                    = length(each.value.cidr_blocks) == 1 ? each.value.cidr_blocks[0] : null
   lifecycle {
     precondition {
-      condition = (each.value.source_security_group_id != null) != (length(each.value.cidr_blocks) > 0)
+      condition     = (each.value.source_security_group_id != null) != (length(each.value.cidr_blocks) > 0)
       error_message = "Specify exactly one source security group or one IPv4 CIDR per ingress rule."
     }
     precondition {

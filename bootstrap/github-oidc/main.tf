@@ -39,11 +39,11 @@ variable "tags" {
 }
 data "aws_caller_identity" "current" {}
 resource "aws_iam_openid_connect_provider" "github" {
-  count = var.create_oidc_provider ? 1 : 0
-  url = "https://token.actions.githubusercontent.com"
-  client_id_list = ["sts.amazonaws.com"]
+  count           = var.create_oidc_provider ? 1 : 0
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
-  tags = var.tags
+  tags            = var.tags
 }
 data "aws_iam_openid_connect_provider" "existing" {
   count = var.create_oidc_provider ? 0 : 1
@@ -88,15 +88,15 @@ data "aws_iam_policy_document" "state_access" {
     }
   }
   statement {
-    actions = var.role_mode == "apply" ? ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"] : ["s3:GetObject"]
+    actions   = var.role_mode == "apply" ? ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"] : ["s3:GetObject"]
     resources = ["${var.state_bucket_arn}/${var.state_key_prefix}/*"]
   }
   statement {
-    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = ["${var.state_bucket_arn}/${var.state_key_prefix}/*.tflock"]
   }
   statement {
-    actions = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
+    actions   = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey", "kms:DescribeKey"]
     resources = [var.state_kms_key_arn]
   }
 }
