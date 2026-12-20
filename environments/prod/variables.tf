@@ -37,6 +37,11 @@ variable "database_catalog" {
       value        = string
       apply_method = optional(string, "immediate")
     })), {})
+    sqlserver_parameter_group_family = optional(string, "sqlserver-se-16.0")
+    sqlserver_parameters = optional(map(object({
+      value        = string
+      apply_method = optional(string, "immediate")
+    })), {})
     sqlserver_option_group_major_version = optional(string, "16.00")
     sqlserver_options = optional(list(object({
       option_name = string
@@ -45,6 +50,11 @@ variable "database_catalog" {
       settings    = optional(map(string), {})
     })), [])
     aurora_cluster_parameter_group_family = optional(string, "aurora-postgresql16")
+    aurora_instance_parameter_group_family = optional(string, "aurora-postgresql16")
+    aurora_instance_parameters = optional(map(object({
+      value        = string
+      apply_method = optional(string, "immediate")
+    })), {})
     aurora_cluster_parameters = optional(map(object({
       value        = string
       apply_method = optional(string, "immediate")
