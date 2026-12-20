@@ -1,0 +1,38 @@
+# Copy to an environment-specific .tfvars file and replace all placeholders.
+# SQL Server engine version/edition and license must be validated for your Region.
+database_catalog = {
+  orders = {
+    engine = "aurora-postgresql"
+    engine_version = "16.6"
+    instance_class = "db.r6g.large"
+    db_name = "orders"
+    username = "platform_admin"
+    application_security_group_ids = ["sg-REPLACE_WITH_ORDERS_APP"]
+    backup_retention_period = 35
+    multi_az = true
+    instance_count = 2
+  }
+  identity = {
+    engine = "postgresql"
+    engine_version = "16.6"
+    instance_class = "db.r6g.large"
+    db_name = "identity"
+    username = "platform_admin"
+    application_security_group_ids = ["sg-REPLACE_WITH_IDENTITY_APP"]
+    backup_retention_period = 35
+    multi_az = true
+    allocated_storage = 200
+  }
+  billing = {
+    engine = "sqlserver"
+    engine_version = "16.00.4140.3.v1"
+    engine = "sqlserver-se"
+    instance_class = "db.m6i.xlarge"
+    username = "platform_admin"
+    application_security_group_ids = ["sg-REPLACE_WITH_BILLING_APP"]
+    backup_retention_period = 35
+    multi_az = true
+    allocated_storage = 200
+    license_model = "license-included"
+  }
+}
