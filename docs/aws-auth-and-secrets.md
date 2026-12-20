@@ -4,18 +4,18 @@
 
 Do not store AWS access key IDs or secret access keys in GitHub. GitHub Actions requests a short-lived OIDC token and AWS STS exchanges it for temporary role credentials.
 
-The bootstrap in `bootstrap/github-oidc` creates the GitHub OIDC provider and a role trust restricted to the exact GitHub owner, repository, GitHub Environment subject claim, and audience `sts.amazonaws.com`.
+The bootstrap in `bootstrap/github-oidc` creates the GitHub OIDC provider (once per AWS account) and roles whose trust is restricted to the exact GitHub owner, repository, GitHub Environment subject claim, and audience `sts.amazonaws.com`. Set `create_oidc_provider = true` only for the first role in an account; set it to false for subsequent role instances so they reference the existing provider.
 
-Create separate plan and apply roles for each environment. The workflow expects GitHub Environment variables:
+Create separate plan and apply roles for each environment. Use `role_mode = "plan"` for the plan role and `role_mode = "apply"` for the apply role. The workflow expects GitHub Environment variables:
 - `AWS_TERRAFORM_PLAN_ROLE_ARN`
 - `AWS_TERRAFORM_APPLY_ROLE_ARN`
 - `AWS_REGION`
 - `TF_STATE_BUCKET`
 - `TF_STATE_KMS_KEY_ARN`
 
-Configure environments `dev-plan`, `dev`, `test-plan`, `test`, `prod-plan`, and `prod`. Add required reviewers and branch restrictions to prod. The plan role should have read-only AWS service permissions plus state read/lock permissions. The apply role needs the reviewed Terraform execution policy plus state write/lock permissions. The included execution policy is a starting permission set, not a least-privilege final policy; narrow actions and resource ARNs after inspecting actual plans and AWS service requirements.
+Configure environments `dev-plan`, `dev`, `test-plan`, `test`, `prod-plan`, and `prod`. Add required reviewers and branch restrictions to prod. The plan role gets read-only service inventory permissions plus state read/lock permissions. The apply role gets the execution policy and state write/lock permissions. The execution policy scopes IAM role operations and PassRole to RDS enhanced-monitoring roles. RDS/KMS/EC2 service permissions still use broad resource scopes in places because create-time ARNs are not always known; treat it as a portfolio starting policy, then tighten with account, Region, resource-tag and key-ARN conditions before real deployment.
 
-The trust policy expects `repo:OWNER/REPO:environment:ENVIRONMENT`. For separate plan/apply roles, set `github_environment` to the corresponding environment name for each role. The GitHub OIDC provider is account-global: create it once per AWS account. If it already exists, import it into bootstrap state instead of creating a duplicate. Validate the thumbprint against current AWS guidance before applying.
+The trust policy expects `repo:OWNER/REPO:environment:ENVIRONMENT`. For plan roles, set `github_environment = "dev-plan"`, etc.; for apply roles use `dev`, `test`, or `prod`. The GitHub OIDC provider is account-global. If it already exists, import it or set `create_oidc_provider = false`. Validate the thumbprint against current AWS guidance before applying.
 
 ## Local engineer authentication
 
