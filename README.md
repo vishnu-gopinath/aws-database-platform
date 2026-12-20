@@ -62,6 +62,10 @@ The platform is designed to manage multiple application databases using stable c
 5. Review the plan and cost impact. Database resource creation is controlled by explicit environment catalogue configuration.
 6. Apply only through the approved workflow and protected environment.
 
+## Authentication and secrets
+
+CI uses GitHub Actions OIDC to obtain short-lived AWS STS credentials; no static AWS keys are required. RDS/Aurora master credentials are generated and managed by RDS in Secrets Manager with a customer-managed KMS key. Terraform stores secret metadata/ARNs, not master password values. Application secret values are populated outside Terraform to avoid persisting them in state. See [AWS authentication and Terraform secrets](docs/aws-auth-and-secrets.md).
+
 ## CI/CD model
 
 Pull requests run formatting, validation, linting, security/policy checks, and a Terraform plan where credentials and state access are available. The plan is reviewed before apply. Dev can be configured for automatic apply after merge; test and prod should use protected GitHub Environments with required reviewers. Production applies use a saved, reviewed plan and a dedicated least-privilege role.
@@ -80,6 +84,8 @@ Pull requests run formatting, validation, linting, security/policy checks, and a
 - [Architecture](docs/architecture.md)
 - [Security](docs/security.md)
 - [Terraform state and bootstrap](docs/terraform-state.md)
+- [AWS authentication and Terraform secrets](docs/aws-auth-and-secrets.md)
+- [Database module design and catalogue contract](docs/database-module-design.md)
 - [CI/CD](docs/cicd.md)
 - [Backup and disaster recovery](docs/disaster-recovery.md)
 - [Operations and runbooks](docs/operations.md)
